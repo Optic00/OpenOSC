@@ -120,7 +120,7 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
     view_.waveform().columnCache(&plot::applicationColumns());
     boot_diagnostics.stage = 10;
     if (uiReady_) {
-        if (!prefs_.useBuiltinTheme) themes_.reload();
+        themes_.apply(prefs_.useBuiltinTheme);
         Watchdog::progress();
         buildView(); view_.measurement(state_);
         applyBrightness();

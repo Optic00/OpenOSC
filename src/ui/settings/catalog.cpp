@@ -52,6 +52,7 @@ constexpr SettingsEntry tooltips[] = {
 constexpr SettingsEntry appearance[] = {
     {TextId::SettingsReloadThemeJson, Action::ReloadTheme},
     {TextId::SettingsUseBuiltInTheme, Action::BuiltinTheme},
+    {TextId::SettingsUseLcarsTheme, Action::LcarsTheme},
     {TextId::Back, Action::Back},
 };
 constexpr SettingsEntry files[] = {

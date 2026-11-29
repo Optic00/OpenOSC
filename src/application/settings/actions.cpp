@@ -49,8 +49,7 @@ void ApplicationController::settingsAction(ui::SettingsAction action, uint32_t n
         saves_.dropSettings();
         applyPreferences();
         const auto applied = applyDataPreferences();
-        if (prefs_.useBuiltinTheme) themes_.defaults();
-        else themes_.reload();
+        themes_.apply(prefs_.useBuiltinTheme);
         buildView();
         char result[112]; applied.text(result, sizeof result);
         char text[160];
@@ -72,12 +71,16 @@ void ApplicationController::settingsAction(ui::SettingsAction action, uint32_t n
         } else view_.notify(Tooltip::Critical, themes_.error(), now);
         break;
     case ui::SettingsAction::BuiltinTheme:
+    case ui::SettingsAction::LcarsTheme: {
+        const bool lcars = action == ui::SettingsAction::LcarsTheme;
         saves_.dropTheme();
-        themes_.defaults();
-        prefs_.useBuiltinTheme = 1;
+        if (lcars) themes_.lcars();
+        else themes_.defaults();
+        prefs_.useBuiltinTheme = lcars ? 2 : 1;
         changed(now);
         buildView();
         break;
+    }
     case ui::SettingsAction::Storage:
         fs_.refreshFree();
         settingsInfo_ = {nor_.geometry().jedecId, nor_.geometry().capacity, fs_.freeBytes(), fs_.mounted()};

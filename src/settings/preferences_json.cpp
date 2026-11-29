@@ -164,6 +164,8 @@ bool PreferencesJson::parse(const char *input, size_t bytes, Preferences &output
             candidate.useBuiltinTheme = 0;
         else if (!std::strcmp(theme, "builtin"))
             candidate.useBuiltinTheme = 1;
+        else if (!std::strcmp(theme, "lcars"))
+            candidate.useBuiltinTheme = 2;
         else
             return false;
     }
@@ -252,7 +254,7 @@ size_t PreferencesJson::encode(const Preferences &values, char *output, size_t c
     document["display"]["backlight_timeout_s"]=values.idle.backlightSeconds;
     document["display"]["backlight_idle_percent"]=values.idle.dimPercent;
     document["power_off_minutes"]=values.idle.powerOffMinutes;
-    document["display"]["theme"] = values.useBuiltinTheme ? "builtin" : "custom";
+    document["display"]["theme"] = values.useBuiltinTheme == 2 ? "lcars" : values.useBuiltinTheme ? "builtin" : "custom";
     document["display"]["show_fps"] = values.showFps == 1;
     document["display"]["show_sample_rate"] = values.showFps == 2;
     document["display"]["pan_moves_waveform"] = values.panReverse == 1;

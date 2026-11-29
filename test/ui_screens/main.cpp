@@ -1,4 +1,3 @@
-#include <cstdlib>
 // The main screens in every language of locales/languages.json, drawn by the real views
 // (scripts/test_ui_screens.py builds and runs this): Scope with a record, its FFT and Trigger panel,
 // the DMM digital and analog, the generator and its Wave panel, the Bode plot, results and table, the
@@ -115,7 +114,7 @@ int main(int argc, char **argv) {
     lv_display_set_color_format(display, LV_COLOR_FORMAT_RGB565);
     lv_display_set_buffers(display, screens[0], screens[1], sizeof screens[0], LV_DISPLAY_RENDER_MODE_DIRECT);
     lv_display_set_flush_cb(display, flush);
-    const auto theme = std::getenv("OPENOSC_UI_LCARS") ? Theme::lcars() : Theme::defaults(); // Prototype switch.
+    Theme theme = Theme::defaults(); // Each language twice: the stock theme, then the LCARS style (Theme::lcars).
     ApplicationView view;
 
     // A record: CH1 a sine, CH2 a square; the Bode sweep's points; decoded UART bytes.
@@ -204,9 +203,12 @@ int main(int argc, char **argv) {
     if (!report) return 2;
     std::fprintf(report, "language\tscreen\tcomponent\toutcome\tcritical\tbox_w\ttext_w\ttext\n");
     unsigned failed = 0;
-    for (unsigned l = 0; l < i18n::languageCount(); ++l) {
+    for (unsigned pass = 0; pass < 2 * i18n::languageCount(); ++pass) {
+        const unsigned l = pass % i18n::languageCount();
+        const bool lcars = pass >= i18n::languageCount();
+        theme = lcars ? Theme::lcars() : Theme::defaults();
         i18n::select(uint8_t(l));
-        language = i18n::code(uint8_t(l));
+        language = std::string(i18n::code(uint8_t(l))) + (lcars ? "-lcars" : "");
         ui::TextDiagnostics::clear();
         i18n::resetTruncations();
         findings.clear();
@@ -330,7 +332,7 @@ int main(int argc, char **argv) {
         failed += !ok;
     }
     std::fclose(report);
-    std::printf("Main screens (Scope, FFT, Trigger, decoder, DMM, generator, Bode, notice) in %u languages: %s; findings in %s/report.tsv\n",
+    std::printf("Main screens (Scope, FFT, Trigger, decoder, DMM, generator, Bode, notice) in %u languages, stock and LCARS: %s; findings in %s/report.tsv\n",
                 i18n::languageCount(), failed ? "FAILED" : "passed", directory.c_str());
     return failed ? 1 : 0;
 }

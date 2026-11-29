@@ -159,6 +159,7 @@
         },
         "settings_reload_theme_json": "Перечитать JSON темы",
         "settings_use_built_in_theme": "Встроенная тема",
+        "settings_use_lcars_theme": "Тема LCARS",
         "settings_reload_settings_json": {
             "full": "Перечитать JSON настроек",
             "short": "Перечитать настройки"
@@ -341,6 +342,7 @@
         "usb_off_on_hsi": "{mode}, выкл. на HSI",
         "theme_built_in": "Тема: встроенная",
         "theme_custom": "Тема: свой JSON",
+        "theme_lcars": "Тема: LCARS",
         "header_performance": {
             "full": "Данные USB только при 200 MHz, без перезапуска",
             "short": "USB только при 200 MHz"

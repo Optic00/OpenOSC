@@ -10,6 +10,13 @@ public:
     bool reload();
     bool savePlot(const plot::Options& options);
     void defaults() { theme_ = Theme::defaults(); }
+    void lcars() { theme_ = Theme::lcars(); }
+    // The theme the preference names: theme.json (0, read again), the built-in (1) or LCARS (2).
+    bool apply(uint32_t builtin) {
+        if (builtin == 2) { lcars(); return true; }
+        if (builtin) { defaults(); return true; }
+        return reload();
+    }
     const Theme& theme() const { return theme_; }
     // The last failure in the language in force when it is read (nullptr: none): a message kept on
     // screen follows a language switch.

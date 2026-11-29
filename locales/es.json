@@ -222,6 +222,7 @@
             "full": "Usar tema integrado",
             "short": "Tema integrado"
         },
+        "settings_use_lcars_theme": "Usar tema LCARS",
         "settings_reload_settings_json": {
             "full": "Recargar JSON de ajustes",
             "short": "Recargar ajustes"
@@ -471,6 +472,7 @@
         "usb_off_on_hsi": "{mode}, inactivo en HSI",
         "theme_built_in": "Tema: integrado",
         "theme_custom": "Tema: JSON propio",
+        "theme_lcars": "Tema: LCARS",
         "header_performance": {
             "full": "Datos USB solo a 200 MHz, sin reinicio",
             "short": "USB solo a 200 MHz"
