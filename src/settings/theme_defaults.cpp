@@ -76,6 +76,11 @@ Theme Theme::lcars() {
     theme.background = 0x000000; theme.foreground = foreground; theme.accent = accent;
     theme.grid = 0x2c2840; theme.panel = 0x16131f; theme.muted = 0x9a93ad;
     theme.cursor = foreground;
+    // The plot gives the left rail its room (ui::LcarsFrame: 8 px and a gap): 290 columns, 29 a division.
+    for (auto &screen : theme.elements) {
+        auto &waveform = screen[unsigned(ElementId::Waveform)];
+        waveform.x = 10; waveform.width = plot::PlotFrame::Left + 290 + plot::PlotFrame::Right;
+    }
     return theme;
 }
 }

@@ -68,6 +68,8 @@ void ScreenHost::build(lv_obj_t *parent, const Theme &theme) {
     lv_obj_remove_style_all(meterPanel_);
     lv_obj_set_scrollable(meterPanel_, false);
     lv_obj_set_style_bg_opa(meterPanel_, LV_OPA_COVER, 0);
+    frame_.create(root_); // Over the DMM's body background, under every element.
+    parameters_.follow(&frame_);
     for (unsigned i = 0; i < ElementCount; ++i) {
         const auto id = static_cast<ElementId>(i);
         lv_obj_t *object;
@@ -175,7 +177,16 @@ void ScreenHost::buttons(int y) {
     auto *bar = elements_.get(ElementId::Parameters);
     lv_obj_set_pos(bar, ScreenLayout::ButtonsX, y);
     lv_obj_set_size(bar, ScreenLayout::ButtonsWidth, ScreenLayout::ButtonsHeight);
-    parameters_.edge(y + ScreenLayout::ButtonsHeight >= ScreenLayout::Bottom); // On the screen's bottom edge: square bottom corners.
+    const bool bottom = y + ScreenLayout::ButtonsHeight >= ScreenLayout::Bottom;
+    parameters_.edge(bottom); // On the screen's bottom edge: square bottom corners.
+    // Lcars: the rail from the plot's top (the Scope) or under the status bar down to the keys, in
+    // the background behind it (the DMM's body or the screen's).
+    const auto &t = theme();
+    const bool scope = mode_ == MeasurementMode::Oscilloscope && !overlay_;
+    const int top = scope ? lv_obj_get_y(elements_.get(ElementId::Waveform)) + plot::PlotFrame::Top : ScreenLayout::Top + 2;
+    const bool body = !lv_obj_is_hidden(meterPanel_);
+    frame_.background(body ? lv_color_to_u32(lv_obj_get_style_bg_color(meterPanel_, LV_PART_MAIN)) & 0xffffff : t.background);
+    frame_.place(t.style == ShellStyle::Lcars, top, y, bottom);
 }
 void ScreenHost::scopeArrangement(const ScopeArrangement &order) {
     if (!order.valid() || order == scopeOrder_) return;

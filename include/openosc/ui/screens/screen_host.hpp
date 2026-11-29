@@ -104,6 +104,7 @@ private:
     plot::ChannelView channelView_;
     Elements elements_;
     ParameterBar parameters_;
+    LcarsFrame frame_; // ShellStyle::Lcars: the left rail and the F1 elbow.
     WaveformWidget waveform_;
     GeneratorPreview preview_;
     MeterSummary meterSummary_;

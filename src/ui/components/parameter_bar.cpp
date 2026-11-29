@@ -209,6 +209,7 @@ void ParameterBar::paint() {
         fills_[i] = fill;
         fillColor(cards_[i], fill);
         if (i == 0 || i + 1 == Count) fillColor(ends_[i ? 1 : 0], fill);
+        if (i == 0 && frame_) frame_->elbow(fill);
         if (i == 0 || i + 1 == Count) frameColor(ends_[i ? 1 : 0], edge), frame(ends_[i ? 1 : 0], live ? 0 : 1);
         frameColor(cards_[i], edge);
         frame(cards_[i], live ? 0 : 1);

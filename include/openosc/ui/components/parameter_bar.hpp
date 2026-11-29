@@ -3,6 +3,7 @@
 #include "openosc/ui/components/menu_palette.hpp"
 #include "openosc/ui/components/soft_keys.hpp"
 #include "openosc/ui/components/status_bar_layout.hpp"
+#include "openosc/ui/components/lcars_frame.hpp"
 
 namespace openosc::ui {
 // The four soft-key zones over F1..F4: equal widths (ScreenLayout::ButtonWidth on its 316 px bar),
@@ -53,6 +54,7 @@ public:
     void tint(unsigned index, Tint tint); // The screen card's accent (kept until untinted()).
     void untinted();                      // Every screen card back to the highlight.
     void edge(bool bottom);               // The bar stands on the screen's bottom edge.
+    void follow(LcarsFrame *frame) { frame_ = frame; } // Lcars: the frame's elbow takes the F1 key's fill.
     uint32_t fill(unsigned index) const { return index < Count ? fills_[index] : background_; } // As painted.
     bool accented(unsigned index) const { return index == selected_ && index < Count && live_[index]; }
     bool contextShown() const { return context_; }
@@ -84,6 +86,7 @@ private:
     // (in its fill) keeps the corners between the keys square. Hidden in the Standard style.
     lv_obj_t *ends_[2]{};
     ShellStyle style_ = ShellStyle::Standard;
+    LcarsFrame *frame_ = nullptr;
     bool lcars() const { return style_ == ShellStyle::Lcars; }
     unsigned selected_ = Count, screenSelected_ = Count;
     Card screen_[Count];                  // The screen's cards, as last set (shown when no context is).
