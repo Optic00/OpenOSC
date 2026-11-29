@@ -56,7 +56,9 @@ void MeterCards::draw(lv_event_t *event) {
     const uint32_t fill = self.bar_->fill(index), ink = ParameterBar::ink(fill);
     const bool accented = self.bar_->accented(index);
     const uint32_t lit = accented ? ink : ParameterBar::readable(self.highlight_, fill);
-    const uint32_t unlit = accented ? ParameterBar::faded(ink, fill) : self.muted_;
+    // The unlit signs muted, or the ink faded where muted is too faint on the fill (a coloured key).
+    const bool faint = ParameterBar::contrast(self.muted_, fill) < ParameterBar::MinimumContrast;
+    const uint32_t unlit = accented || faint ? ParameterBar::faded(ink, fill) : self.muted_;
     const bool fineVoltage = index == 3 && count == 3;
     const int height = fineVoltage ? SignHeight - 2 : SignHeight;
     const int gap = fineVoltage ? 1 : Gap;

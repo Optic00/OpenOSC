@@ -1,3 +1,4 @@
+#include <cstdlib>
 // The main screens in every language of locales/languages.json, drawn by the real views
 // (scripts/test_ui_screens.py builds and runs this): Scope with a record, its FFT and Trigger panel,
 // the DMM digital and analog, the generator and its Wave panel, the Bode plot, results and table, the
@@ -114,7 +115,7 @@ int main(int argc, char **argv) {
     lv_display_set_color_format(display, LV_COLOR_FORMAT_RGB565);
     lv_display_set_buffers(display, screens[0], screens[1], sizeof screens[0], LV_DISPLAY_RENDER_MODE_DIRECT);
     lv_display_set_flush_cb(display, flush);
-    const auto theme = Theme::defaults();
+    const auto theme = std::getenv("OPENOSC_UI_LCARS") ? Theme::lcars() : Theme::defaults(); // Prototype switch.
     ApplicationView view;
 
     // A record: CH1 a sine, CH2 a square; the Bode sweep's points; decoded UART bytes.

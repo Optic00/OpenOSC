@@ -66,4 +66,16 @@ Theme Theme::defaults(LayoutPreset preset) {
     theme.plot.interpolation = plot::Interpolation::Sinc;
     return theme;
 }
+Theme Theme::lcars() {
+    Theme theme = defaults(LayoutPreset::Cards);
+    theme.style = ShellStyle::Lcars;
+    // Black under warm text; the channels keep the stock yellow and sky, so a trace means the same.
+    const uint32_t foreground = 0xf6efe2, accent = 0xf0a35e;
+    for (auto &screen : theme.elements)
+        for (auto &e : screen) e.color = e.color == theme.accent ? accent : e.color == theme.foreground ? foreground : e.color;
+    theme.background = 0x000000; theme.foreground = foreground; theme.accent = accent;
+    theme.grid = 0x2c2840; theme.panel = 0x16131f; theme.muted = 0x9a93ad;
+    theme.cursor = foreground;
+    return theme;
+}
 }

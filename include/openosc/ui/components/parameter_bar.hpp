@@ -80,6 +80,11 @@ private:
     void fit(unsigned index); // The title's and the value's version and face: 12, or condensed 11 when 12 does not fit (or Card::condensed).
     lv_obj_t *root_ = nullptr;
     lv_obj_t *cards_[Count]{}, *titles_[Count]{}, *values_[Count]{};
+    // Lcars: the outer keys are round at the bar's ends; a square block behind each one's inner half
+    // (in its fill) keeps the corners between the keys square. Hidden in the Standard style.
+    lv_obj_t *ends_[2]{};
+    ShellStyle style_ = ShellStyle::Standard;
+    bool lcars() const { return style_ == ShellStyle::Lcars; }
     unsigned selected_ = Count, screenSelected_ = Count;
     Card screen_[Count];                  // The screen's cards, as last set (shown when no context is).
     // The localized texts on show (Count: a run-time text, kept by its label).

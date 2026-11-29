@@ -24,6 +24,8 @@ size_t ThemeJson::encode(const Theme& theme, char* output, size_t capacity) {
     static constexpr const char *layouts[] = {"cards", "compact", "legacy"};
     if (unsigned(theme.layout) >= 3) return 0;
     document["layout"] = layouts[unsigned(theme.layout)];
+    if (unsigned(theme.style) >= ShellStyleCount) return 0;
+    if (theme.style != ShellStyle::Standard) document["style"] = ShellStyleNames[unsigned(theme.style)];
     const auto defaults = Theme::defaults(theme.layout);
     PlotJson::encode(document.createNestedObject("plot"),theme.plot);
     auto colors = document.createNestedObject("colors");

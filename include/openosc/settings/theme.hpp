@@ -7,6 +7,11 @@
 namespace openosc {
 enum class ElementId : uint8_t { Status, Waveform, Measurements, Reading, Unit, Icon, Parameters, Details, Preview, Count };
 enum class LayoutPreset : uint8_t { Cards, Compact, Legacy };
+// How the shell is drawn over the same geometry: Standard (the stock cards and pill) or Lcars (a retro
+// sci-fi panel look: solid colour blocks with rounded outer ends, dark ink on them). theme.json "style".
+enum class ShellStyle : uint8_t { Standard, Lcars };
+inline constexpr const char* ShellStyleNames[] = {"standard", "lcars"};
+inline constexpr unsigned ShellStyleCount = 2;
 inline constexpr const char* ElementNames[] = {"status", "waveform", "measurements", "reading", "unit", "icon",
                                               "parameters", "details", "preview"};
 inline constexpr unsigned ElementCount = static_cast<unsigned>(ElementId::Count);
@@ -24,6 +29,7 @@ struct ElementStyle {
 };
 struct Theme {
     LayoutPreset layout = LayoutPreset::Cards;
+    ShellStyle style = ShellStyle::Standard;
     plot::Options plot;
     uint32_t background = 0x0b1120, foreground = 0xe2e8f0, accent = 0x38bdf8;
     uint32_t grid = 0x243449, channel1 = 0xfacc15, channel2 = 0x38bdf8;
@@ -33,6 +39,7 @@ struct Theme {
     uint32_t math=StockMath,reference=0xa78bfa,cursor=0xe2e8f0;
     ElementStyle elements[InstrumentModeCount][ElementCount];
     static Theme defaults(LayoutPreset layout = LayoutPreset::Cards);
+    static Theme lcars(); // The built-in LCARS theme: the Cards geometry in the Lcars style and palette.
 };
 class ThemeParser {
 public:

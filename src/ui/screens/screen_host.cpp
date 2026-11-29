@@ -1,6 +1,7 @@
 #include "openosc/ui/screens/screen_host.hpp"
 #include "openosc/i18n/utf8.hpp"
 #include "openosc/ui/components/meter_reading.hpp"
+#include "openosc/ui/components/lcars_palette.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -22,8 +23,12 @@ void ScreenHost::status(TextRef text, StatusTone tone) {
     tone_ = tone;
     static constexpr struct { uint32_t background, text; } colors[] = {
         {0x334155, 0xe2e8f0}, {0x22c55e, 0x052e16}, {0xfbbf24, 0x1c1400}, {0xef4444, 0xffffff}};
-    lv_obj_set_style_bg_color(pill, lv_color_hex(colors[unsigned(tone)].background), 0);
-    lv_obj_set_style_text_color(pill, lv_color_hex(colors[unsigned(tone)].text), 0);
+    // Lcars: the state as a round block in the style's colours, in the dark ink on every tone.
+    const bool lcars = theme_ && theme().style == ShellStyle::Lcars;
+    const uint32_t fill = lcars ? LcarsPalette::Tones[unsigned(tone)] : colors[unsigned(tone)].background;
+    lv_obj_set_style_bg_color(pill, lv_color_hex(fill), 0);
+    lv_obj_set_style_text_color(pill, lv_color_hex(lcars ? ParameterBar::ink(fill) : colors[unsigned(tone)].text), 0);
+    lv_obj_set_style_radius(pill, lcars ? LcarsPalette::PillRadius : StatusBarLayout::PillRadius, 0);
 }
 // The pill's text in its nominal face, else a shorter version, else the condensed face.
 void ScreenHost::fitStatus(lv_obj_t *pill, TextRef text) {

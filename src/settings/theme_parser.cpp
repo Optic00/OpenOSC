@@ -97,6 +97,14 @@ bool ThemeParser::parse(const char* json, size_t bytes, Theme& output) {
     JsonWorkspace::ThemeLease candidateSlot(JsonWorkspace::ThemeSlot::Candidate), referenceSlot(JsonWorkspace::ThemeSlot::Reference);
     if (!candidateSlot || !referenceSlot) return false;
     Theme &candidate = candidateSlot.make([layout] { return Theme::defaults(layout); });
+    if (root.containsKey("style")) { // Absent: the stock Standard look.
+        if (!root["style"].is<const char *>()) return false;
+        const char *name = root["style"];
+        unsigned style = 0;
+        while (style < ShellStyleCount && std::strcmp(name, ShellStyleNames[style])) ++style;
+        if (style == ShellStyleCount) return false;
+        candidate.style = ShellStyle(style);
+    }
     if(root.containsKey("plot")&&(!root["plot"].is<JsonObjectConst>()||!PlotJson::parse(root["plot"],candidate.plot)))return false;
     const auto colors = root["colors"];
     if (!colors.isNull() && !colors.is<JsonObjectConst>()) return false;

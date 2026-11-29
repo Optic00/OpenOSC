@@ -1,6 +1,7 @@
 #include "openosc/ui/components/parameter_bar.hpp"
 #include "openosc/i18n/utf8.hpp"
 #include "openosc/settings/color_value.hpp"
+#include "openosc/ui/components/lcars_palette.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -56,6 +57,13 @@ lv_obj_t *ParameterBar::create(lv_obj_t *parent) {
         screen_[i] = {}; live_[i] = true; shownIds_[i][0] = shownIds_[i][1] = TextId::Count;
         for (auto *&child : hidden_[i]) child = nullptr;
     }
+    for (auto *&end : ends_) { // First: behind the cards.
+        end = lv_obj_create(root_);
+        lv_obj_remove_style_all(end);
+        lv_obj_set_style_bg_opa(end, LV_OPA_COVER, 0);
+        lv_obj_set_hidden(end, true);
+    }
+    style_ = ShellStyle::Standard;
     for (unsigned i = 0; i < Count; ++i) {
         cards_[i] = lv_obj_create(root_);
         lv_obj_remove_style_all(cards_[i]);
@@ -81,13 +89,23 @@ lv_obj_t *ParameterBar::create(lv_obj_t *parent) {
 void ParameterBar::arrange() {
     const int width = lv_obj_get_width(root_), height = lv_obj_get_height(root_);
     const int gap = width >= 80 ? 4 : 0;
+    if (!lcars()) for (auto *end : ends_) lv_obj_set_hidden(end, true);
     const int available = std::max<int>(4, width - 3 * gap);
     for (unsigned i = 0; i < Count; ++i) { // Equal zones: one per key under the screen.
         const int x = int(i) * available / int(Count) + int(i) * gap;
         const int w = (int(i) + 1) * available / int(Count) - int(i) * available / int(Count);
         widths_[i] = w;
         lv_obj_set_pos(cards_[i], x, 0);
-        lv_obj_set_size(cards_[i], w, height + (bottom_ ? Radius : 0));
+        // Lcars: the outer keys' rounded ends show whole, on the bottom edge too.
+        const bool round = lcars() && (i == 0 || i + 1 == Count);
+        lv_obj_set_style_radius(cards_[i], round ? LcarsPalette::KeyEnd : lcars() ? 0 : Radius, 0);
+        lv_obj_set_size(cards_[i], w, height + (bottom_ && !lcars() ? Radius : 0));
+        if (round) {
+            auto *end = ends_[i ? 1 : 0];
+            lv_obj_set_pos(end, i ? x : x + w / 2, 0);
+            lv_obj_set_size(end, w - w / 2, height);
+            lv_obj_set_hidden(end, false);
+        }
         lv_obj_set_pos(titles_[i], 4, 1);
         lv_obj_set_size(titles_[i], std::max(1, w - 8), 14);
         const int line = lv_font_get_line_height(valueFace_); // The set face's: a smaller one chosen by fit() moves nothing.
@@ -129,6 +147,7 @@ void ParameterBar::resized(lv_event_t *event) {
     static_cast<ParameterBar *>(lv_event_get_user_data(event))->arrange();
 }
 void ParameterBar::palette(const Theme &theme, const ElementStyle &style) {
+    style_ = theme.style;
     background_ = theme.panel;
     border_ = theme.grid;
     foreground_ = theme.foreground;
@@ -182,15 +201,27 @@ void ParameterBar::paint() {
                    edge = menu ? menu_.frame : border_, foreground = menu ? menu_.text : foreground_, muted = menu ? menu_.secondary : muted_;
     for (unsigned i = 0; i < Count; ++i) {
         const bool live = live_[i], selected = accented(i), marked = !context_ && screen_[i].marked;
-        const uint32_t fill = !live ? background : selected ? (menu ? menu_.accent : accent(i)) : liveFill;
+        // Lcars (the screen's own colours): every live key a block of its own colour, the selected one light.
+        const bool blocks = lcars() && !menu;
+        const uint32_t fill = !live ? background
+                            : selected ? (menu ? menu_.accent : blocks ? LcarsPalette::Selected : accent(i))
+                            : blocks ? LcarsPalette::Keys[i] : liveFill;
         fills_[i] = fill;
         fillColor(cards_[i], fill);
+        if (i == 0 || i + 1 == Count) fillColor(ends_[i ? 1 : 0], fill);
+        if (i == 0 || i + 1 == Count) frameColor(ends_[i ? 1 : 0], edge), frame(ends_[i ? 1 : 0], live ? 0 : 1);
         frameColor(cards_[i], edge);
         frame(cards_[i], live ? 0 : 1);
         const uint32_t on = ink(fill);
         textColor(values_[i], !live ? readable(muted, fill)
                         : selected ? (!menu && selectedText_ && contrast(foreground, fill) >= MinimumContrast ? foreground : on)
                         : readable(foreground, fill));
+        if (blocks && live) { // Dark ink on every block: the value whole, the title faded, a marked title underlined.
+            textColor(values_[i], on);
+            textColor(titles_[i], faded(on, fill));
+            underline(titles_[i], marked);
+            continue;
+        }
         textColor(titles_[i], !live ? readable(muted, fill) : selected ? on : readable(marked ? highlight_ : muted, fill));
         underline(titles_[i], selected && marked);
     }
